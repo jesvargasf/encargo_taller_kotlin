@@ -48,9 +48,10 @@ class TareaViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun alternarCompletada(tarea: Tarea) {
+    fun alternarCompletada(tareaId: String) {
         viewModelScope.launch {
-            repository.insertar(tarea.copy(esCompletada = !tarea.esCompletada))
+            val tareaActual = _tareasState.value.find { it.id == tareaId } ?: return@launch
+            repository.insertar(tareaActual.copy(esCompletada = !tareaActual.esCompletada))
         }
     }
 

@@ -123,10 +123,10 @@ fun PantallaPrincipal(
             }
         } else {
             LazyColumn(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
-                items(tareas) { tarea ->
+                items(tareas, key = { it.id }) { tarea ->
                     ItemTarea(
                         tarea = tarea,
-                        onAlternarCompletada = { viewModel.alternarCompletada(tarea) },
+                        onAlternarCompletada = { viewModel.alternarCompletada(tarea.id) },
                         onClicItem = { onIrAEditarTarea(tarea) },
                         onEliminar = {
                             tareaSeleccionada = tarea
@@ -167,7 +167,11 @@ fun ItemTarea(
         ) {
             Checkbox(
                 checked = tarea.esCompletada,
-                onCheckedChange = { onAlternarCompletada() }
+                onCheckedChange = { marcada ->
+                    if (marcada != tarea.esCompletada) {
+                        onAlternarCompletada()
+                    }
+                }
             )
 
             Column(modifier = Modifier.weight(1f)) {

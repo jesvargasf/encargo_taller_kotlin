@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TareaDAO {
 
-    @Query("SELECT * FROM tabla_tareas")
+    @Query("SELECT * FROM tabla_tareas ORDER BY titulo ASC")
     fun obtenerTodasLasTareas(): Flow<List<Tarea>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
