@@ -27,15 +27,30 @@ class TareaViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun guardarTarea(titulo: String, descripcion: String, idExistente: String? = null) {
+    fun guardarTarea(
+        titulo: String,
+        descripcion: String,
+        idExistente: String? = null,
+        esCompletada: Boolean = false
+    ) {
         viewModelScope.launch {
             val nuevaTarea = if (idExistente != null) {
-                // Si viene un ID, estamos MODIFICANDO
-                Tarea(id = idExistente, titulo = titulo, descripcion = descripcion)
+                Tarea(
+                    id = idExistente,
+                    titulo = titulo,
+                    descripcion = descripcion,
+                    esCompletada = esCompletada
+                )
             } else {
-                Tarea(titulo = titulo, descripcion = descripcion)
+                Tarea(titulo = titulo, descripcion = descripcion, esCompletada = esCompletada)
             }
             repository.insertar(nuevaTarea)
+        }
+    }
+
+    fun alternarCompletada(tarea: Tarea) {
+        viewModelScope.launch {
+            repository.insertar(tarea.copy(esCompletada = !tarea.esCompletada))
         }
     }
 

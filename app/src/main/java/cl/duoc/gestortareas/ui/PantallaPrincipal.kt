@@ -1,4 +1,4 @@
-package cl.duoc.gestortareas.ui.theme
+package cl.duoc.gestortareas.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import cl.duoc.gestortareas.model.Tarea
 import cl.duoc.gestortareas.viewmodel.TareaViewModel
@@ -125,6 +126,7 @@ fun PantallaPrincipal(
                 items(tareas) { tarea ->
                     ItemTarea(
                         tarea = tarea,
+                        onAlternarCompletada = { viewModel.alternarCompletada(tarea) },
                         onClicItem = { onIrAEditarTarea(tarea) },
                         onEliminar = {
                             tareaSeleccionada = tarea
@@ -138,7 +140,19 @@ fun PantallaPrincipal(
 }
 
 @Composable
-fun ItemTarea(tarea: Tarea, onClicItem: () -> Unit, onEliminar: () -> Unit) {
+fun ItemTarea(
+    tarea: Tarea,
+    onAlternarCompletada: () -> Unit,
+    onClicItem: () -> Unit,
+    onEliminar: () -> Unit
+) {
+    val colorTexto = if (tarea.esCompletada) {
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val decoracionTexto = if (tarea.esCompletada) TextDecoration.LineThrough else TextDecoration.None
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -151,10 +165,23 @@ fun ItemTarea(tarea: Tarea, onClicItem: () -> Unit, onEliminar: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Checkbox(
+                checked = tarea.esCompletada,
+                onCheckedChange = { onAlternarCompletada() }
+            )
+
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = tarea.titulo, style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = tarea.titulo,
+                    style = MaterialTheme.typography.titleLarge.copy(textDecoration = decoracionTexto),
+                    color = colorTexto
+                )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(text = tarea.descripcion, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = tarea.descripcion,
+                    style = MaterialTheme.typography.bodyMedium.copy(textDecoration = decoracionTexto),
+                    color = colorTexto
+                )
             }
 
             IconButton(onClick = onClicItem) {

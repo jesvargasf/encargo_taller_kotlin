@@ -10,10 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import cl.duoc.gestortareas.viewmodel.TareaViewModel
-import cl.duoc.gestortareas.ui.theme.PantallaPrincipal
+import cl.duoc.gestortareas.ui.PantallaPrincipal
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.gestortareas.model.Tarea
-import cl.duoc.gestortareas.ui.theme.PantallaFormularioTarea
+import cl.duoc.gestortareas.ui.PantallaFormularioTarea
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
