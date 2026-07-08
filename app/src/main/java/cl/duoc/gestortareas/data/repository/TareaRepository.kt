@@ -5,15 +5,17 @@ import cl.duoc.gestortareas.model.Tarea
 import kotlinx.coroutines.flow.Flow
 
 interface TareaRepository {
-    val todasLasTareas: Flow<List<Tarea>>
+    fun tareasPorProyecto(proyectoId: Int): Flow<List<Tarea>>
     suspend fun insertar(tarea: Tarea)
     suspend fun eliminar(tarea: Tarea)
-    suspend fun eliminarTodasLasTareas()
+    suspend fun eliminarTareasPorProyecto(proyectoId: Int)
 }
 
 class TareaRepositoryImpl(private val tareaDao: TareaDAO) : TareaRepository {
 
-    override val todasLasTareas: Flow<List<Tarea>> = tareaDao.obtenerTodasLasTareas()
+    override fun tareasPorProyecto(proyectoId: Int): Flow<List<Tarea>> {
+        return tareaDao.obtenerTareasPorProyecto(proyectoId)
+    }
 
     override suspend fun insertar(tarea: Tarea) {
         tareaDao.guardarTarea(tarea)
@@ -23,7 +25,7 @@ class TareaRepositoryImpl(private val tareaDao: TareaDAO) : TareaRepository {
         tareaDao.eliminarTarea(tarea)
     }
 
-    override suspend fun eliminarTodasLasTareas() {
-        tareaDao.eliminarTodasLasTareas()
+    override suspend fun eliminarTareasPorProyecto(proyectoId: Int) {
+        tareaDao.eliminarTareasPorProyecto(proyectoId)
     }
 }

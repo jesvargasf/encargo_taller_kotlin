@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TareaDAO {
 
-    @Query("SELECT * FROM tabla_tareas ORDER BY titulo ASC")
-    fun obtenerTodasLasTareas(): Flow<List<Tarea>>
+    @Query("SELECT * FROM tabla_tareas WHERE proyectoId = :proyectoId ORDER BY titulo ASC")
+    fun obtenerTareasPorProyecto(proyectoId: Int): Flow<List<Tarea>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun guardarTarea(tarea: Tarea)
@@ -20,6 +20,6 @@ interface TareaDAO {
     @Delete
     suspend fun eliminarTarea(tarea: Tarea)
 
-    @Query("DELETE FROM tabla_tareas")
-    suspend fun eliminarTodasLasTareas()
+    @Query("DELETE FROM tabla_tareas WHERE proyectoId = :proyectoId")
+    suspend fun eliminarTareasPorProyecto(proyectoId: Int)
 }

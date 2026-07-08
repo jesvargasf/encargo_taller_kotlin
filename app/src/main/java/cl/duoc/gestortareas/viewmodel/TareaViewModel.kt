@@ -5,9 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import cl.duoc.gestortareas.data.repository.TareaRepository
 import cl.duoc.gestortareas.model.ListaTareasUiState
-import cl.duoc.gestortareas.model.ResumenTareas
 import cl.duoc.gestortareas.model.Tarea
-import cl.duoc.gestortareas.model.estaPendiente
 import cl.duoc.gestortareas.util.FotoCompletadoHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +14,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 class TareaViewModel(
-    private val repository: TareaRepository
+    private val repository: TareaRepository,
+    private val proyectoId: Int
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ListaTareasUiState>(ListaTareasUiState.Cargando)
@@ -24,7 +23,7 @@ class TareaViewModel(
 
     init {
         viewModelScope.launch {
-            repository.todasLasTareas
+            repository.tareasPorProyecto(proyectoId)
                 .catch { e ->
                     _uiState.value = ListaTareasUiState.Error(
                         e.message ?: "Error al cargar las tareas"
@@ -39,22 +38,13 @@ class TareaViewModel(
         }
     }
 
-    fun obtenerResumen(): ResumenTareas {
-        val tareas = obtenerTareasActuales()
-        return ResumenTareas(
-            total = tareas.size,
-            completadas = tareas.count { !it.estaPendiente() },
-            pendientes = tareas.count { it.estaPendiente() }
-        )
-    }
-
     fun guardarTarea(titulo: String, descripcion: String, tareaExistente: Tarea? = null) {
         viewModelScope.launch {
             runCatching {
                 val nuevaTarea = if (tareaExistente != null) {
                     tareaExistente.copy(titulo = titulo, descripcion = descripcion)
                 } else {
-                    Tarea(titulo = titulo, descripcion = descripcion)
+                    Tarea(titulo = titulo, descripcion = descripcion, proyectoId = proyectoId)
                 }
                 repository.insertar(nuevaTarea)
             }.onFailure { e ->
@@ -117,7 +107,7 @@ class TareaViewModel(
                 obtenerTareasActuales().forEach { tarea ->
                     FotoCompletadoHelper.eliminarFoto(tarea.rutaFotoCompletado)
                 }
-                repository.eliminarTodasLasTareas()
+                repository.eliminarTareasPorProyecto(proyectoId)
             }.onFailure { e ->
                 _uiState.value = ListaTareasUiState.Error(
                     e.message ?: "Error al eliminar las tareas"
@@ -135,13 +125,14 @@ class TareaViewModel(
 }
 
 class TareaViewModelFactory(
-    private val repository: TareaRepository
+    private val repository: TareaRepository,
+    private val proyectoId: Int
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(TareaViewModel::class.java)) {
-            return TareaViewModel(repository) as T
+            return TareaViewModel(repository, proyectoId) as T
         }
         throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
     }

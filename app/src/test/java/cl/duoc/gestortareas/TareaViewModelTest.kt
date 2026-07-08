@@ -25,6 +25,7 @@ import org.junit.Test
 class TareaViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private val proyectoId = 1
 
     @Before
     fun configurar() {
@@ -39,12 +40,12 @@ class TareaViewModelTest {
     @Test
     fun cargarTareas_conDatos_emiteExito() = runTest {
         val tareas = listOf(
-            Tarea(id = "1", titulo = "Estudiar", descripcion = "Kotlin")
+            Tarea(id = "1", titulo = "Estudiar", descripcion = "Kotlin", proyectoId = proyectoId)
         )
         val repository = mockk<TareaRepository>()
-        every { repository.todasLasTareas } returns flowOf(tareas)
+        every { repository.tareasPorProyecto(proyectoId) } returns flowOf(tareas)
 
-        val viewModel = TareaViewModel(repository)
+        val viewModel = TareaViewModel(repository, proyectoId)
         advanceUntilIdle()
 
         val estado = viewModel.uiState.value
@@ -55,9 +56,9 @@ class TareaViewModelTest {
     @Test
     fun cargarTareas_sinDatos_emiteVacio() = runTest {
         val repository = mockk<TareaRepository>()
-        every { repository.todasLasTareas } returns flowOf(emptyList())
+        every { repository.tareasPorProyecto(proyectoId) } returns flowOf(emptyList())
 
-        val viewModel = TareaViewModel(repository)
+        val viewModel = TareaViewModel(repository, proyectoId)
         advanceUntilIdle()
 
         assertTrue(viewModel.uiState.value is ListaTareasUiState.Vacio)
@@ -66,9 +67,9 @@ class TareaViewModelTest {
     @Test
     fun guardarTarea_llamaInsertarEnRepositorio() = runTest {
         val repository = mockk<TareaRepository>(relaxed = true)
-        every { repository.todasLasTareas } returns flowOf(emptyList())
+        every { repository.tareasPorProyecto(proyectoId) } returns flowOf(emptyList())
 
-        val viewModel = TareaViewModel(repository)
+        val viewModel = TareaViewModel(repository, proyectoId)
         advanceUntilIdle()
 
         viewModel.guardarTarea("Nueva tarea", "Descripción")
@@ -76,18 +77,22 @@ class TareaViewModelTest {
 
         coVerify {
             repository.insertar(
-                match { it.titulo == "Nueva tarea" && it.descripcion == "Descripción" }
+                match {
+                    it.titulo == "Nueva tarea" &&
+                        it.descripcion == "Descripción" &&
+                        it.proyectoId == proyectoId
+                }
             )
         }
     }
 
     @Test
     fun completarTarea_guardaFotoYMarcaCompletada() = runTest {
-        val tarea = Tarea(id = "1", titulo = "Tarea", descripcion = "Desc")
+        val tarea = Tarea(id = "1", titulo = "Tarea", descripcion = "Desc", proyectoId = proyectoId)
         val repository = mockk<TareaRepository>(relaxed = true)
-        every { repository.todasLasTareas } returns flowOf(listOf(tarea))
+        every { repository.tareasPorProyecto(proyectoId) } returns flowOf(listOf(tarea))
 
-        val viewModel = TareaViewModel(repository)
+        val viewModel = TareaViewModel(repository, proyectoId)
         advanceUntilIdle()
 
         viewModel.completarTarea("1", "/ruta/foto.jpg")

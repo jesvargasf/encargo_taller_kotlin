@@ -10,6 +10,7 @@ data class Tarea(
     val id: String = UUID.randomUUID().toString(),
     val titulo: String,
     val descripcion: String,
+    val proyectoId: Int,
     val esCompletada: Boolean = false,
     val rutaFotoCompletado: String? = null
 )

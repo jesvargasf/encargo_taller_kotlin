@@ -63,4 +63,6 @@ dependencies {
     implementation(libs.coil.compose)
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
 }

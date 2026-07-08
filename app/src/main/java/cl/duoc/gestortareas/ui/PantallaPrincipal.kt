@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
@@ -27,9 +27,10 @@ import cl.duoc.gestortareas.viewmodel.TareaViewModel
 @Composable
 fun PantallaPrincipal(
     viewModel: TareaViewModel,
+    proyectoNombre: String,
+    onVolverAProyectos: () -> Unit,
     onIrAAgregarTarea: () -> Unit,
-    onIrAEditarTarea: (Tarea) -> Unit,
-    onIrAResumen: () -> Unit
+    onIrAEditarTarea: (Tarea) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var mostrarAlertaMasiva by remember { mutableStateOf(false) }
@@ -58,10 +59,13 @@ fun PantallaPrincipal(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Mis Tareas") },
-                actions = {
-                    IconButton(onClick = onIrAResumen) {
-                        Icon(Icons.Default.BarChart, contentDescription = "Resumen")
+                title = { Text(proyectoNombre) },
+                navigationIcon = {
+                    IconButton(onClick = onVolverAProyectos) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Volver a proyectos"
+                        )
                     }
                 }
             )
