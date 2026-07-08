@@ -5,17 +5,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import cl.duoc.gestortareas.ui.theme.GestorTareasTheme
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import cl.duoc.gestortareas.viewmodel.TareaViewModel
-import cl.duoc.gestortareas.ui.PantallaPrincipal
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.gestortareas.data.local.AppDatabase
+import cl.duoc.gestortareas.data.repository.TareaRepositoryImpl
 import cl.duoc.gestortareas.model.Tarea
 import cl.duoc.gestortareas.ui.PantallaFormularioTarea
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import cl.duoc.gestortareas.ui.PantallaPrincipal
+import cl.duoc.gestortareas.ui.PantallaResumenTareas
+import cl.duoc.gestortareas.ui.navigation.Pantalla
+import cl.duoc.gestortareas.ui.theme.GestorTareasTheme
+import cl.duoc.gestortareas.viewmodel.TareaViewModel
+import cl.duoc.gestortareas.viewmodel.TareaViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,33 +32,43 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    val myViewModel: TareaViewModel = viewModel()
+                    val dao = AppDatabase.getDatabase(applicationContext).tareaDao()
+                    val repository = TareaRepositoryImpl(dao)
+                    val viewModel: TareaViewModel = viewModel(
+                        factory = TareaViewModelFactory(repository)
+                    )
 
-                    var pantallaActual by remember { mutableStateOf("lista") }
-
+                    var pantallaActual by remember { mutableStateOf<Pantalla>(Pantalla.Lista) }
                     var tareaSeleccionadaParaEditar by remember { mutableStateOf<Tarea?>(null) }
 
                     when (pantallaActual) {
-                        "lista" -> {
+                        Pantalla.Lista -> {
                             PantallaPrincipal(
-                                viewModel = myViewModel,
+                                viewModel = viewModel,
                                 onIrAAgregarTarea = {
                                     tareaSeleccionadaParaEditar = null
-                                    pantallaActual = "formulario"
+                                    pantallaActual = Pantalla.Formulario
                                 },
                                 onIrAEditarTarea = { tarea ->
                                     tareaSeleccionadaParaEditar = tarea
-                                    pantallaActual = "formulario"
+                                    pantallaActual = Pantalla.Formulario
+                                },
+                                onIrAResumen = {
+                                    pantallaActual = Pantalla.Resumen
                                 }
                             )
                         }
-                        "formulario" -> {
-                            PantallaFormularioTarea (
-                                viewModel = myViewModel,
+                        Pantalla.Formulario -> {
+                            PantallaFormularioTarea(
+                                viewModel = viewModel,
                                 tareaAEditar = tareaSeleccionadaParaEditar,
-                                onVolver = {
-                                    pantallaActual = "lista"
-                                }
+                                onVolver = { pantallaActual = Pantalla.Lista }
+                            )
+                        }
+                        Pantalla.Resumen -> {
+                            PantallaResumenTareas(
+                                viewModel = viewModel,
+                                onVolver = { pantallaActual = Pantalla.Lista }
                             )
                         }
                     }

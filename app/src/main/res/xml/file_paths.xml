@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="fotos_cache" path="fotos_completado/" />
+    <files-path name="fotos_internas" path="fotos_completado/" />
+</paths>

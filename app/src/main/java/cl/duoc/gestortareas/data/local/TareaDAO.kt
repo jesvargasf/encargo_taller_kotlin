@@ -1,4 +1,4 @@
-package cl.duoc.gestortareas.data
+package cl.duoc.gestortareas.data.local
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -22,5 +22,4 @@ interface TareaDAO {
 
     @Query("DELETE FROM tabla_tareas")
     suspend fun eliminarTodasLasTareas()
-
 }

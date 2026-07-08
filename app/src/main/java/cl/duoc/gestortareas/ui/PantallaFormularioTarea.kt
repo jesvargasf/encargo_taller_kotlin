@@ -18,9 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.ui.Alignment
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,7 +29,6 @@ fun PantallaFormularioTarea(
 ) {
     var titulo by remember { mutableStateOf(tareaAEditar?.titulo ?: "") }
     var descripcion by remember { mutableStateOf(tareaAEditar?.descripcion ?: "") }
-    var esCompletada by remember { mutableStateOf(tareaAEditar?.esCompletada ?: false) }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(if (tareaAEditar == null) "Nueva Tarea" else "Editar Tarea") }) }
@@ -57,21 +54,18 @@ fun PantallaFormularioTarea(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Checkbox(
-                    checked = esCompletada,
-                    onCheckedChange = { esCompletada = it }
+            if (tareaAEditar?.esCompletada == true) {
+                Text(
+                    text = "Esta tarea está completada. La foto se gestiona desde la lista.",
+                    style = MaterialTheme.typography.bodyMedium
                 )
-                Text("Tarea completada")
+                MiniaturaFoto(ruta = tareaAEditar.rutaFotoCompletado)
             }
 
             Button(
                 onClick = {
                     if (titulo.isNotBlank()) {
-                        viewModel.guardarTarea(titulo, descripcion, tareaAEditar?.id, esCompletada)
+                        viewModel.guardarTarea(titulo, descripcion, tareaAEditar)
                         onVolver()
                     }
                 },
